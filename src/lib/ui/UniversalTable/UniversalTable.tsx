@@ -1,6 +1,22 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { ArrowDown, ArrowUp, ChevronsUpDown, Search } from "lucide-react";
-import { getDataStateMessage, type DataState } from "../../dataState";
+import {
+  DATA_STATUS_ABORTED,
+  DATA_STATUS_ERROR,
+  DATA_STATUS_FORBIDDEN,
+  DATA_STATUS_IDLE,
+  DATA_STATUS_LOADING,
+  DATA_STATUS_NETWORK_ERROR,
+  DATA_STATUS_NOT_FOUND,
+  DATA_STATUS_SERVER_ERROR,
+  DATA_STATUS_SUCCESS,
+  DATA_STATUS_TIMEOUT,
+  DATA_STATUS_UNAUTHORIZED,
+  DATA_STATUS_VALIDATION_ERROR,
+  getDataStateMessage,
+  type DataState,
+  type DataStatus,
+} from "../../dataState";
 import { formatCellValue } from "./formatters";
 import { normalizeTableTheme } from "./theme";
 import { validateTableSchema, type TableSchemaValidationResult } from "./schemaValidation";
@@ -40,14 +56,31 @@ type SortState = {
 
 type TableCssProperties = React.CSSProperties & Record<`--${string}`, string | number>;
 type NormalizedTableTheme = ReturnType<typeof normalizeTableTheme>;
+type TableDataStatusView = "message" | "loading" | "ready" | "error";
+type TableStateTone = "neutral" | "error";
 
 type UniversalTableRendererProps = {
   schema: UniversalTableSchema;
   rows: UniversalTableRows;
   tableTheme: NormalizedTableTheme;
-  isLoading: boolean;
-  resolvedError: string;
+  stateMessage: string;
+  stateTone: TableStateTone;
   locale: string;
+};
+
+const TABLE_DATA_STATUS_VIEW: Record<DataStatus, TableDataStatusView> = {
+  [DATA_STATUS_IDLE]: "message",
+  [DATA_STATUS_LOADING]: "loading",
+  [DATA_STATUS_SUCCESS]: "ready",
+  [DATA_STATUS_UNAUTHORIZED]: "error",
+  [DATA_STATUS_FORBIDDEN]: "error",
+  [DATA_STATUS_NOT_FOUND]: "error",
+  [DATA_STATUS_TIMEOUT]: "error",
+  [DATA_STATUS_NETWORK_ERROR]: "error",
+  [DATA_STATUS_SERVER_ERROR]: "error",
+  [DATA_STATUS_VALIDATION_ERROR]: "error",
+  [DATA_STATUS_ABORTED]: "message",
+  [DATA_STATUS_ERROR]: "error",
 };
 
 const NUMERIC_COLUMN_TYPES: UniversalTableColumnType[] = ["number", "currency", "percent"];
@@ -121,8 +154,8 @@ function UniversalTableRenderer({
   schema,
   rows,
   tableTheme,
-  isLoading,
-  resolvedError,
+  stateMessage,
+  stateTone,
   locale,
 }: UniversalTableRendererProps) {
   const validation = useMemo(() => validateTableSchema(schema), [schema]);
@@ -243,10 +276,13 @@ function UniversalTableRenderer({
 
         <SchemaNotice validation={validation} />
 
-        {isLoading ? <div className="state-row">{getDataStateMessage("loading")}</div> : null}
-        {resolvedError ? <div className="state-row error">{resolvedError}</div> : null}
+        {stateMessage ? (
+          <div className={`state-row ${stateTone === "error" ? "error" : ""}`.trim()}>
+            {stateMessage}
+          </div>
+        ) : null}
 
-        {!isLoading && !resolvedError ? (
+        {!stateMessage ? (
           <div className="table-scroll">
             <table>
               <thead>
@@ -328,7 +364,7 @@ function UniversalTableRenderer({
           </div>
         ) : null}
 
-        {features.pagination && !isLoading && !resolvedError ? (
+        {features.pagination && !stateMessage ? (
           <div className="table-footer">
             <span>
               第 {page} / {pageCount} 頁，共 {sortedRows.length} 筆
@@ -363,12 +399,12 @@ export function UniversalTable({
   const state = dataProps.state;
   const schema = dataProps.schema ?? null;
   const rows = dataProps.rows ?? [];
-  const isLoading = state ? state.status === "loading" : loading;
-  const stateMessage =
-    state && !["idle", "loading", "success", "aborted"].includes(state.status)
-      ? getDataStateMessage(state.status, state.error)
-      : "";
-  const resolvedError = error || stateMessage;
+  const stateView = state ? TABLE_DATA_STATUS_VIEW[state.status] : null;
+  const stateStatusMessage =
+    state && stateView !== "ready" ? getDataStateMessage(state.status, state.error) : "";
+  const loadingMessage = !state && loading ? getDataStateMessage(DATA_STATUS_LOADING) : "";
+  const stateMessage = error || stateStatusMessage || loadingMessage;
+  const stateTone: TableStateTone = error || stateView === "error" ? "error" : "neutral";
 
   if (!schema) {
     return (
@@ -389,8 +425,8 @@ export function UniversalTable({
         }
       >
         <div className="table-shell">
-          <div className={`state-row ${resolvedError ? "error" : ""}`}>
-            {isLoading ? getDataStateMessage("loading") : resolvedError || getDataStateMessage("idle")}
+          <div className={`state-row ${stateTone === "error" ? "error" : ""}`.trim()}>
+            {stateMessage || getDataStateMessage(DATA_STATUS_IDLE)}
           </div>
         </div>
       </section>
@@ -402,8 +438,8 @@ export function UniversalTable({
       schema={schema}
       rows={rows}
       tableTheme={tableTheme}
-      isLoading={isLoading}
-      resolvedError={resolvedError}
+      stateMessage={stateMessage}
+      stateTone={stateTone}
       locale={locale}
     />
   );
