@@ -1,0 +1,15 @@
+.data-state {
+  padding: 20px;
+  color: #637083;
+  text-align: center;
+}
+
+.data-state-unauthorized,
+.data-state-forbidden,
+.data-state-error,
+.data-state-networkError,
+.data-state-serverError,
+.data-state-timeout,
+.data-state-validationError {
+  color: #9b1c1c;
+}

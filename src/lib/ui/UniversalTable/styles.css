@@ -1,0 +1,270 @@
+.universal-table {
+  font-family: var(--table-font-family);
+  color: #172033;
+}
+
+.table-shell {
+  overflow: hidden;
+  border: 1px solid var(--table-card-border);
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 14px 30px rgba(26, 39, 61, 0.08);
+}
+
+.table-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+  min-height: 68px;
+  padding: 14px 18px;
+  background: var(--table-header-bg);
+  border-bottom: 1px solid var(--table-row-border);
+}
+
+.table-heading h2 {
+  margin: 0;
+  color: var(--accent-color);
+  font-size: var(--table-title-font-size);
+  line-height: 1.35;
+}
+
+.table-heading p {
+  margin: 3px 0 0;
+  color: #637083;
+  font-size: 0.82rem;
+}
+
+.table-search {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  width: min(280px, 100%);
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid #cdd8e5;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #637083;
+}
+
+.table-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  color: #172033;
+  background: transparent;
+}
+
+.schema-notice {
+  margin: 12px 14px;
+  padding: 12px;
+  border: 1px solid #f0c36b;
+  border-radius: 8px;
+  color: #573b09;
+  background: #fff8e8;
+  font-size: 0.85rem;
+}
+
+.schema-notice ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.state-row,
+.empty-state {
+  padding: 24px;
+  color: #637083;
+  text-align: center;
+}
+
+.state-row.error {
+  color: #9b1c1c;
+}
+
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.universal-table table {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
+}
+
+.universal-table th {
+  color: var(--table-header-text);
+  background: #fbfcfe;
+  border-bottom: 1px solid var(--table-row-border);
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.universal-table td {
+  border-bottom: 1px solid var(--table-row-border);
+  color: #172033;
+  font-size: 0.9rem;
+  vertical-align: middle;
+}
+
+.density-compact th,
+.density-compact td {
+  padding: 11px 16px;
+}
+
+.universal-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.column-header {
+  display: inline-flex;
+  align-items: center;
+  justify-content: inherit;
+  gap: 6px;
+  width: 100%;
+  min-height: 26px;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  text-align: inherit;
+}
+
+.column-header:disabled {
+  opacity: 1;
+}
+
+.row-number {
+  color: #667085;
+  font-weight: 700;
+}
+
+.row-number.highlight {
+  color: var(--rank-highlight);
+}
+
+.cell-emphasis {
+  font-weight: var(--value-font-weight);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 64px;
+  min-height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.tone-success {
+  color: #126144;
+  background: #e6f6ee;
+}
+
+.tone-warning {
+  color: #7a4c00;
+  background: #fff2cc;
+}
+
+.tone-danger {
+  color: #9b1c1c;
+  background: #fde8e8;
+}
+
+.tone-neutral {
+  color: #46566c;
+  background: #eef2f6;
+}
+
+.table-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 16px;
+  color: #637083;
+  border-top: 1px solid var(--table-row-border);
+  font-size: 0.85rem;
+}
+
+.pager {
+  display: flex;
+  gap: 8px;
+}
+
+.pager button {
+  min-height: 34px;
+  border: 1px solid #cdd8e5;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #172033;
+  padding: 0 12px;
+}
+
+.pager button:disabled {
+  color: #98a4b5;
+  background: #f4f7fa;
+}
+
+@media (max-width: 860px) {
+  .table-heading,
+  .table-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .table-search {
+    width: 100%;
+  }
+}
+
+@media (max-width: 560px) {
+  .universal-table table {
+    min-width: 0;
+  }
+
+  .universal-table thead {
+    display: none;
+  }
+
+  .universal-table table,
+  .universal-table tbody,
+  .universal-table tr,
+  .universal-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .universal-table tbody tr {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--table-row-border);
+  }
+
+  .universal-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .universal-table td {
+    display: grid;
+    grid-template-columns: minmax(92px, 38%) minmax(0, 1fr);
+    gap: 12px;
+    padding: 8px 14px;
+    border-bottom: 0;
+    text-align: right !important;
+  }
+
+  .universal-table td::before {
+    content: attr(data-label);
+    color: #637083;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-align: left;
+  }
+}
